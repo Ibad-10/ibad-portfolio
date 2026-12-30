@@ -50,6 +50,9 @@ export function Photography({ onPick }: { onPick: (i: number) => void }) {
             </h2>
           </div>
           <canvas ref={canvasRef} role="img" aria-label="Rotating gallery of street and architecture photographs. Scroll to turn it, click a photo to open it." />
+          <button type="button" className="sr-only open" onClick={() => onPick(count - 1)}>
+            Open current photograph in viewer
+          </button>
           <div className="count" aria-hidden="true">
             {String(count).padStart(2, "0")} <span>/ {String(N).padStart(2, "0")}</span>
           </div>
@@ -59,9 +62,6 @@ export function Photography({ onPick }: { onPick: (i: number) => void }) {
           </div>
         </div>
       </div>
-      <button type="button" className="sr-only" onClick={() => onPick(count - 1)}>
-        Open current photograph in viewer
-      </button>
     </section>
   );
 }

@@ -7,10 +7,11 @@ const PREF_KEY = "sound-enabled";
 
 export function loadSoundPref(): boolean {
   try {
-    return localStorage.getItem(PREF_KEY) === "1";
+    enabled = localStorage.getItem(PREF_KEY) === "1";
   } catch {
-    return false;
+    enabled = false;
   }
+  return enabled; // no audio yet: play() starts it on the next user action
 }
 
 export function setSoundEnabled(on: boolean) {

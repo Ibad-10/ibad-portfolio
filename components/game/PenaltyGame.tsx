@@ -122,7 +122,7 @@ export function PenaltyGame() {
 
   const restart = useCallback(() => {
     timers.current.forEach(clearTimeout);
-    timers.current = [];
+    timers.current.length = 0; // same array, so leaving the page still clears later timers
     outcomesRef.current = [];
     setOutcomes([]);
     setKick(0);
@@ -137,7 +137,7 @@ export function PenaltyGame() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "BUTTON")) {
+      if (t?.closest?.('a, button, input, textarea, select, [role="button"]')) {
         if (!(e.key.startsWith("Arrow"))) return;
       }
       if (phase === "aim") {
