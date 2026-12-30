@@ -57,11 +57,11 @@ export function Photography({ onPick }: { onPick: (i: number) => void }) {
           <div className="bar" aria-hidden="true">
             <div ref={barRef} />
           </div>
+          <button type="button" className="pole-open" onClick={() => onPick(count - 1)}>
+            Open current photograph in viewer
+          </button>
         </div>
       </div>
-      <button type="button" className="sr-only" onClick={() => onPick(count - 1)}>
-        Open current photograph in viewer
-      </button>
     </section>
   );
 }
