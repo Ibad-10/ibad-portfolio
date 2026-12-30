@@ -5,6 +5,7 @@ import { MODES, PROJECTS, type Mode, type Project } from "@/lib/site";
 import { Heading } from "./Heading";
 import { useBrokenImages } from "./useBrokenImages";
 import { LightLines } from "./fx/lightLines";
+import { reduced } from "./fx/util";
 
 function Lines() {
   const ref = useRef<HTMLDivElement>(null);
@@ -50,7 +51,13 @@ function Card({ p, i }: { p: Project; i: number }) {
           {p.preview ? (
             <video
               ref={(el) => {
-                if (el) el.muted = true;
+                if (!el) return;
+                el.muted = true;
+                if (reduced()) {
+                  el.autoplay = false;
+                  el.pause();
+                  el.controls = true;
+                }
               }}
               src={p.preview}
               poster={imgs[0]}

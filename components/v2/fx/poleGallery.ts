@@ -40,7 +40,7 @@ export class PoleGallery {
   private smooth = 0;
   private wind = 0;
   private mouse: [number, number, number, number] | null = null;
-  private hover = -1;
+  private view: { list: Placed[]; size: number[]; cam: number; W: number; H: number; f: number; asp: number } | null = null;
   private lastCur = -1;
   private vis = true;
   private raf = 0;
@@ -120,9 +120,41 @@ export class PoleGallery {
   private onLeave = () => {
     this.mouse = null;
   };
-  private onClick = () => {
-    if (this.hover >= 0) this.cb.onPick(this.hover);
+  // Tests the click itself: a touch tap never moves a pointer, so there is no hovered photo to open.
+  private onClick = (e: MouseEvent) => {
+    const r = this.canvas.getBoundingClientRect();
+    const i = this.hit(e.clientX - r.left, e.clientY - r.top);
+    if (i >= 0) this.cb.onPick(i);
   };
+
+  /** Index of the front-most photo at a point on the canvas, as last drawn, or -1. */
+  private hit(mx: number, my: number): number {
+    if (!this.view) return -1;
+    const { list, size, cam, W, H, f, asp } = this.view;
+    for (let n = list.length - 1; n >= 0; n--) {
+      const L = list[n];
+      if (L.z < 0) continue;
+      const ca = Math.cos(L.a);
+      const sa = Math.sin(L.a);
+      let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+      for (const [px, py] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
+        const lx = px * size[0];
+        const ly = py * size[1];
+        const wx = ca * lx + L.x;
+        const wy = ly + L.y;
+        const wz = -sa * lx + L.z;
+        const cw = -(wz - cam);
+        const sx = (((f / asp) * wx) / cw + 1) / 2 * W;
+        const sy = (1 - (f * wy) / cw) / 2 * H;
+        minx = Math.min(minx, sx);
+        maxx = Math.max(maxx, sx);
+        miny = Math.min(miny, sy);
+        maxy = Math.max(maxy, sy);
+      }
+      if (mx >= minx && mx <= maxx && my >= miny && my <= maxy) return L.i;
+    }
+    return -1;
+  }
 
   destroy() {
     this.dead = true;
@@ -173,36 +205,8 @@ export class PoleGallery {
     }
     list.sort((p, q) => p.z - q.z);
 
-    let hov = -1;
-    if (this.mouse) {
-      for (let n = list.length - 1; n >= 0; n--) {
-        const L = list[n];
-        if (L.z < 0) continue;
-        const ca = Math.cos(L.a);
-        const sa = Math.sin(L.a);
-        let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
-        for (const [px, py] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
-          const lx = px * size[0];
-          const ly = py * size[1];
-          const wx = ca * lx + L.x;
-          const wy = ly + L.y;
-          const wz = -sa * lx + L.z;
-          const cw = -(wz - cam);
-          const sx = (((f / asp) * wx) / cw + 1) / 2 * W;
-          const sy = (1 - (f * wy) / cw) / 2 * H;
-          minx = Math.min(minx, sx);
-          maxx = Math.max(maxx, sx);
-          miny = Math.min(miny, sy);
-          maxy = Math.max(maxy, sy);
-        }
-        const [mx, my] = this.mouse;
-        if (mx >= minx && mx <= maxx && my >= miny && my <= maxy) {
-          hov = L.i;
-          break;
-        }
-      }
-    }
-    this.hover = hov;
+    this.view = { list, size, cam, W, H, f, asp };
+    const hov = this.mouse ? this.hit(this.mouse[0], this.mouse[1]) : -1;
     c.style.cursor = hov >= 0 ? "pointer" : "default";
 
     gl.clearColor(0, 0, 0, 0);

@@ -1,4 +1,5 @@
 import type Lenis from "lenis";
+import { reduced } from "./fx/util";
 
 export const lenisRef: { current: Lenis | null } = { current: null };
 
@@ -7,7 +8,7 @@ export function scrollToEl(el: HTMLElement, offset = 0, duration = 1.4) {
   if (lenisRef.current) {
     lenisRef.current.scrollTo(y, { duration, lock: false });
   } else {
-    window.scrollTo({ top: y, behavior: "smooth" });
+    window.scrollTo({ top: y, behavior: reduced() ? "auto" : "smooth" });
   }
 }
 
